@@ -1,0 +1,49 @@
+{
+  "cases": [
+    { "id": 9, "title": "  ", "steps": [] }
+  ],
+  "suites": [
+    {
+      "id": 1,
+      "title": "Checkout",
+      "description": "Synthetic example",
+      "preconditions": null,
+      "suites": [
+        {
+          "id": 2,
+          "title": "Shipping",
+          "cases": [
+            {
+              "id": 1,
+              "title": "Calculate shipping",
+              "description": "Order at the free shipping threshold",
+              "status": "actual",
+              "priority": "high",
+              "tags": ["checkout", "boundary"],
+              "steps_type": "classic",
+              "steps": [
+                { "position": 2, "action": "Review the totals", "expected_result": "Shipping is free" },
+                { "position": 1, "action": "Set subtotal", "data": "$50.00" }
+              ]
+            },
+            {
+              "id": 2,
+              "title": "Calculate shipping",
+              "preconditions": "Cart subtotal is $49.99",
+              "severity": "major",
+              "custom_fields": [{ "id": 7, "value": "Synthetic region" }],
+              "attachments": [{ "name": "sample.png", "url": "https://example.invalid/sample" }],
+              "steps": [
+                { "position": 1, "action": "Review the totals", "expected_result": "Shipping is $5" }
+              ]
+            }
+          ],
+          "suites": []
+        }
+      ],
+      "cases": [
+        { "id": 3, "title": "Remove item", "steps": [{ "action": "Remove the item", "expected_result": "Cart is empty" }] }
+      ]
+    }
+  ]
+}
