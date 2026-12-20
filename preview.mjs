@@ -1,4 +1,5 @@
-import { closeSync, fstatSync, lstatSync, openSync, readSync } from 'node:fs'
+#!/usr/bin/env node
+import { closeSync, fstatSync, lstatSync, openSync, readFileSync, readSync } from 'node:fs'
 import { preview, PreviewError } from './src/preview.mjs'
 
 const help = `Usage: node preview.mjs [--json [--details]] [--strict] <qase-export.json>
@@ -6,6 +7,7 @@ const help = `Usage: node preview.mjs [--json [--details]] [--strict] <qase-expo
   --json     Print the field report as JSON
   --details  Include projected case and suite text in JSON (may be sensitive)
   --strict   Exit 1 on any changes, skipped records or unsupported fields
+  --version  Show the installed version
   --help     Show this message
 
 Reads one local file. No account or network required.`
@@ -74,6 +76,9 @@ function format({ summary, rootFields, records }) {
 }
 
 function main(args) {
+  if (args.length === 1 && args[0] === '--version') {
+    return console.log(JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version)
+  }
   if (args.length === 1 && args[0] === '--help') return console.log(help)
   const paths = args.filter(arg => !arg.startsWith('-'))
   const json = args.includes('--json')

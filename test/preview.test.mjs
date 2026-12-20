@@ -175,3 +175,23 @@ test('CLI supports a UTF-8 BOM and rejects invalid, oversized or non-local input
   writeFileSync(path, '\ufeff' + JSON.stringify({ cases: [example({})] }))
   assert.equal(run('--strict', path).status, 0)
 })
+
+test('object tag metadata and unsupported step formats cannot silently disappear', () => {
+  for (const steps_type of [0, false, 'future']) {
+    const row = project({ steps_type, tags: [{ title: 'smoke', color: 'private', id: 52 }] })
+    assert.equal(row.status, 'unsupported')
+    assert.deepEqual(row.projection.tags, ['smoke'])
+    assert.deepEqual(row.fields.filter(field => field.status === 'unsupported').map(field => field.source),
+      ['tags[0].color', 'tags[0].id', 'steps_type'])
+    assert.doesNotMatch(JSON.stringify(row), /private|future/)
+  }
+})
+
+test('the CLI reports the package version without a source export', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  const result = run('--version')
+  assert.equal(result.status, 0)
+  assert.equal(result.stderr, '')
+  assert.equal(result.stdout.trim(), manifest.version)
+  assert.equal(run('--version', fixture).status, 2)
+})

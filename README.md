@@ -4,10 +4,16 @@ Find the cases that need attention before you move a Qase repository to [TestImp
 
 This read-only tool runs with Node.js 22 or later. It has no dependencies, login, network calls or import command. The preview leaves the export and both workspaces untouched.
 
+## Upgrade from 0.1.0
+
+The 1.0.0-rc.1 candidate covers offline Qase JSON assessment. The command options, exit codes and `testimprint-qase-preview/v1` output remain compatible. Additional tag metadata and unfamiliar step formats now appear as unsupported fields, so check the new totals before relying on a previous strict-mode result. The projected data is for review only.
+
+From a candidate checkout, confirm the version with `node preview.mjs --version`. To use a local package file instead, run `npm install --ignore-scripts ./testimprint-migrate-1.0.0-rc.1.tgz` in a separate project and invoke `node_modules/.bin/testimprint-migrate` in place of `node preview.mjs`. This needs no registry release of the tool.
+
 ## Try a checkout migration
 
 ```sh
-git clone https://github.com/TestImprint/migrate.git
+git clone --branch v1.0.0-rc.1 --depth 1 https://github.com/TestImprint/migrate.git
 cd migrate
 node preview.mjs fixtures/checkout.json
 ```
@@ -76,7 +82,7 @@ The preview accepts a JSON object with a `cases` or `suites` array, or both. Sui
 | IDs and hierarchy | Positive integer IDs up to 2,147,483,647 are preserved as source references. Cases and suites have separate ID spaces. Cycles, duplicate IDs within a kind, missing parents and conflicting references are flagged. |
 | Titles and descriptions | Trim surrounding whitespace and normalize line endings. Titles must contain 1–200 characters without control characters. Descriptions above 65,536 characters are flagged. |
 | Status and priority | Map `actual` to `active` and `deprecated` to `archived`. Recognize active, draft, archived and critical, high, medium, low. Flag other labels and numeric codes for review because workspace definitions can vary. |
-| Tags | Use tag strings or their `title`. Deduplicate and flag invalid or excess entries. The preview accepts up to 100 tags of up to 200 characters each. |
+| Tags | Use tag strings or their `title`. Flag extra tag fields. Deduplicate and flag invalid or excess entries. The preview accepts up to 100 tags of up to 200 characters each. |
 | Step order | Sort siblings by numeric `position` when all have integer positions. Keep input order for ties or incomplete positions. Project nested steps in depth-first order, recording each original path. |
 | Step text | Use `action` or the Gherkin `value` and append `data` to the instruction. Preserve `expected_result` separately. Expected-only steps receive a default instruction. Flag blank steps and text above 16,384 characters per output field. |
 | Rich fields | Flag attachments, custom fields, preconditions, postconditions, shared links, parameters, severity and other unmapped fields. The tool neither downloads attachments nor includes their metadata values. |
@@ -95,7 +101,7 @@ Use a regular local UTF-8 file up to 8 MiB with up to 1,000 suites and cases com
 npm test
 ```
 
-CI runs the synthetic fixture and regression tests on Ubuntu, macOS and Windows using Node.js 22 and 24. The 0.1 series is a preview. Check the JSON format identifier before consuming reports in automation.
+CI runs the synthetic fixture and regression tests on Ubuntu, macOS and Windows using Node.js 22 and 24. Check the JSON format identifier before consuming reports in automation.
 
 [Report a problem](https://github.com/TestImprint/migrate/issues) with the tool version, Node.js version and a minimal synthetic example. Keep real exports, reports and account details private. For help with a private assessment, contact [TestImprint support](mailto:support@testimprint.com).
 

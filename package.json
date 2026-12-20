@@ -1,12 +1,14 @@
 {
   "name": "testimprint-migrate",
-  "version": "0.1.0",
+  "version": "1.0.0-rc.1",
   "private": true,
   "type": "module",
   "description": "Preview which fields from a Qase JSON export would carry into TestImprint",
   "license": "MIT",
   "repository": "github:TestImprint/migrate",
   "engines": { "node": ">=22" },
+  "bin": {"testimprint-migrate": "preview.mjs"},
+  "files": ["preview.mjs", "src/preview.mjs", "fixtures/checkout.json"],
   "scripts": {
     "demo": "node preview.mjs fixtures/checkout.json",
     "test": "node --test test/preview.test.mjs"

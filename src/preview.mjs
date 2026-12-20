@@ -175,6 +175,7 @@ function projectCase(raw, draft, add) {
     for (const [i, item] of raw.tags.entries()) {
       const name = text(isObject(item) ? item.title : item)
       const field = 'tags[' + i + ']'
+      if (isObject(item)) unmapped(item, ['title'], add, field + '.')
       if (!name || name.length > 200 || tags.size >= 100) add(field, 'skipped', null, 'Invalid tag or tag limit exceeded.')
       else if (tags.has(name)) add(field, 'skipped', null, 'Repeated tag.')
       else {
@@ -184,9 +185,10 @@ function projectCase(raw, draft, add) {
     }
   } else if (raw.tags != null) add('tags', 'unsupported', null, 'Expected an array of tags.')
   draft.tags = [...tags]
-  if (raw.steps_type) {
+  if (!empty(raw.steps_type)) {
     if (raw.steps_type === 'classic') add('steps_type', 'preserved', 'steps')
-    else add('steps_type', 'changed', 'steps', 'Only plain step text is projected.')
+    else if (raw.steps_type === 'gherkin') add('steps_type', 'changed', 'steps', 'Only plain step text is projected.')
+    else add('steps_type', 'unsupported', null, 'Unknown step format. Verify the projected text.')
   }
   const { steps, order } = projectSteps(raw.steps, add)
   draft.steps = steps
